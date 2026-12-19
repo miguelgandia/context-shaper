@@ -132,8 +132,6 @@ Replace `ctxshaper` with `python3 -m ctxshaper` when running from a clone.
 { "env": { "CTXSHAPER_DISABLE": "all" } }
 ```
 
-As a local check on one machine, `doctor` processed about 2,300 transcript files in about 4 seconds.
-
 Developers on the team only `git pull` and trust the folder when Claude Code asks. Organizations on a Claude Team plan may instead force-enable it as a plugin through managed settings (not built yet).
 
 ---
