@@ -169,3 +169,52 @@ def test_torn_last_line_does_not_swallow_next_trial(tmp_path):
     fk2 = Fakes()
     go(tmp_path, fk2, arms=("A0",))
     assert fk2.calls == 0
+
+
+def test_duplicate_arms_run_once(tmp_path):
+    fk = Fakes()
+    trials = go(tmp_path, fk, arms=("A0", "A0"))
+    assert fk.calls == 2 and len(trials) == 2
+    assert json.loads((tmp_path / "run.json").read_text())["arms"] == ["A0"]
+
+
+@pytest.mark.parametrize("field,kw", [
+    ("model", {"model": "other"}),
+    ("permission_mode", {"permission_mode": "other"}),
+    ("seed", {"seed": 2}),
+    ("reps", {"reps": 2}),
+])
+def test_resume_refuses_changed_settings(tmp_path, field, kw):
+    go(tmp_path, Fakes(), arms=("A0",))
+    before = (tmp_path / "run.json").read_text()
+    fk = Fakes()
+    args = dict(seed=1, model="m", permission_mode="p", timeout_s=5,
+                run=fk.run, prepare=fk.prepare, grade=fk.grade, executor=ex)
+    reps = kw.pop("reps", 1)
+    args.update(kw)
+    with pytest.raises(ValueError, match="^" + field):
+        run_all(WL, ["A0", "full"], reps, tmp_path, **args)
+    assert fk.calls == 0
+    assert (tmp_path / "run.json").read_text() == before
+
+
+def test_resume_refuses_other_workload(tmp_path):
+    go(tmp_path, Fakes(), arms=("A0",))
+    other = Workload(name="other", margin=0.1, tasks=WL.tasks)
+    fk = Fakes()
+    with pytest.raises(ValueError, match="^workload"):
+        run_all(other, ["A0"], 1, tmp_path, seed=1, model="m", permission_mode="p",
+                timeout_s=5, run=fk.run, prepare=fk.prepare, grade=fk.grade, executor=ex)
+    assert fk.calls == 0
+
+
+def test_resume_adds_arms_as_ordered_union(tmp_path):
+    go(tmp_path, Fakes(), arms=("A0", "A0p"))
+    before = json.loads((tmp_path / "run.json").read_text())
+    fk = Fakes()
+    go(tmp_path, fk, arms=("full", "A0"), executor=lambda *a, **k: 1 / 0)
+    assert fk.calls == 2  # only the new arm's trials
+    after = json.loads((tmp_path / "run.json").read_text())
+    assert after["arms"] == ["A0", "A0p", "full"]
+    assert dict(after, arms=None) == dict(before, arms=None)
+    assert after["claude_version"] == "1.2.3" and after["margin"] == 0.1

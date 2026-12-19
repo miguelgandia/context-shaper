@@ -24,6 +24,7 @@ def change(**kw):
 
 
 def write(tmp_path, data):
+    (tmp_path / "hidden" / "c1").mkdir(parents=True, exist_ok=True)
     p = tmp_path / "w.json"
     p.write_text(json.dumps(data))
     return p
@@ -89,3 +90,15 @@ def test_change_requires_hidden_tests_and_cmd(tmp_path):
         del c[key]
         with pytest.raises(WorkloadError, match="cx"):
             load_workload(write(tmp_path, doc([c])))
+
+
+def test_change_rejects_missing_hidden_tests_dir(tmp_path):
+    with pytest.raises(WorkloadError, match="cmiss.*hidden_tests directory not found"):
+        load_workload(write(tmp_path, doc([change(id="cmiss", hidden_tests="hidden/typo")])))
+
+
+def test_sha_with_trailing_newline_rejected_and_case_normalised(tmp_path):
+    with pytest.raises(WorkloadError, match="nl"):
+        load_workload(write(tmp_path, doc([question(id="nl", sha=SHA + "\n")])))
+    wl = load_workload(write(tmp_path, doc([question(sha="A" * 40)])))
+    assert wl.tasks[0].sha == "a" * 40

@@ -37,7 +37,7 @@ Fields:
 - `tasks[].repo`: any git URL.
 - `tasks[].sha`: the full 40 hex character commit to pin.
 - `tasks[].kind`: `question` (requires `answer`, graded by token F1) or `change` (requires `hidden_tests` and `test_cmd`).
-- `hidden_tests`: a directory, resolved relative to the workload file. It is kept outside the clone until grading.
+- `hidden_tests`: a directory, resolved relative to the workload file. It must exist when the workload is loaded (a missing one is rejected before anything runs). It is kept outside the clone until grading.
 - `test_cmd`: the argv list run in the clone to grade a change.
 
 The values above are placeholders. Real workloads use SHA-pinned public

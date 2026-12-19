@@ -23,18 +23,32 @@ def _yn(b: bool) -> str:
     return "yes" if b else "no"
 
 
-def render_report(verdicts: List[ArmVerdict], errors: Dict[str, int], run_meta: dict) -> str:
+def _margin_line(registered, used) -> Optional[str]:
+    reg = registered if isinstance(registered, (int, float)) and _num(registered) else None
+    if used is None or (reg is not None and used == reg):
+        return "margin: %g" % reg if reg is not None else None
+    if reg is None:
+        return "margin: %g" % used
+    return "margin: %g (overrides pre-registered %g)" % (used, reg)
+
+
+def render_report(verdicts: List[ArmVerdict], errors: Dict[str, int], run_meta: dict,
+                  margin: Optional[float] = None) -> str:
+    """margin: the margin actually used; run_meta["margin"] is the pre-registered one."""
     lines: List[str] = []
     if not any(v.meets_savings_bar and v.non_inferior for v in verdicts):
         lines.append("No arm passed. No savings claim.")
         lines.append("")
     head = "Workload: %s" % run_meta.get("workload", "unknown")
-    bits = []
     if run_meta.get("seed") is not None:
-        bits.append("seed %s" % run_meta["seed"])
-    if _num(run_meta.get("margin")):
-        bits.append("margin %s" % _pct(run_meta["margin"]))
-    lines.append(head + (" (" + ", ".join(bits) + ")" if bits else ""))
+        head += " (seed %s)" % run_meta["seed"]
+    lines.append(head)
+    lines.append("model: %s, permission mode: %s, claude: %s" % (
+        run_meta.get("model", "unknown"), run_meta.get("permission_mode", "unknown"),
+        run_meta.get("claude_version", "unknown")))
+    mline = _margin_line(run_meta.get("margin"), margin)
+    if mline:
+        lines.append(mline)
     for v in verdicts:
         lines.append("")
         lines.append("Arm %s vs A0" % v.arm)

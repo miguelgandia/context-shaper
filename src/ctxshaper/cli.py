@@ -131,7 +131,7 @@ def _uninstall(args: argparse.Namespace) -> int:
 def _bench_arms(text: str) -> List[str]:
     from ctxshaper.bench.workspace import ARMS
 
-    arms = [a.strip() for a in text.split(",") if a.strip()]
+    arms = list(dict.fromkeys(a.strip() for a in text.split(",") if a.strip()))
     for a in arms:
         if a not in ARMS:
             raise ValueError("unknown arm: %s (choose from %s)" % (a, ", ".join(ARMS)))
@@ -183,8 +183,12 @@ def _bench_run(args: argparse.Namespace) -> int:
     workload, arms, rc = _bench_load(args)
     if rc:
         return rc
-    trials = loop.run_all(workload, arms, args.reps, Path(args.out), seed=args.seed, model=args.model,
-                          permission_mode=args.permission_mode, timeout_s=args.timeout)
+    try:
+        trials = loop.run_all(workload, arms, args.reps, Path(args.out), seed=args.seed, model=args.model,
+                              permission_mode=args.permission_mode, timeout_s=args.timeout)
+    except (ValueError, OSError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 1
     print("ledger holds %d trials: %s" % (len(trials), Path(args.out) / "ledger.jsonl"))
     return 0
 
@@ -193,6 +197,9 @@ def _bench_report(args: argparse.Namespace) -> int:
     from ctxshaper.bench import loop, report, stats
 
     out = Path(args.dir)
+    if args.margin is not None and not 0 < args.margin < 1:
+        print("--margin must be a number in (0, 1)", file=sys.stderr)
+        return 2
     try:
         meta = json.loads((out / "run.json").read_text(encoding="utf-8"))
         if not isinstance(meta, dict):
@@ -212,8 +219,7 @@ def _bench_report(args: argparse.Namespace) -> int:
             errors[t.arm] = errors.get(t.arm, 0) + 1
     verdicts = [stats.verdict(trials, a, margin=margin, seed=seed)
                 for a in meta.get("arms", []) if a not in ("A0", "A0p")]
-    meta = dict(meta, margin=margin)
-    print(report.render_report(verdicts, errors, meta), end="")
+    print(report.render_report(verdicts, errors, meta, margin=margin), end="")
     return 0
 
 

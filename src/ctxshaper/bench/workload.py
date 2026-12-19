@@ -46,7 +46,7 @@ def _parse_task(raw, index: int, base: Path) -> Task:
         if not _nonempty_str(raw.get(field)):
             raise WorkloadError("task %s: missing or empty %s" % (tid, field))
     sha = raw.get("sha")
-    if not isinstance(sha, str) or not _SHA_RE.match(sha):
+    if not isinstance(sha, str) or not _SHA_RE.fullmatch(sha):
         raise WorkloadError("task %s: sha must be 40 hex characters" % tid)
     kind = raw.get("kind")
     if kind not in KINDS:
@@ -65,8 +65,10 @@ def _parse_task(raw, index: int, base: Path) -> Task:
                 or not all(_nonempty_str(a) for a in cmd)):
             raise WorkloadError("task %s: change tasks require test_cmd (argv list)" % tid)
         hidden = str((base / h).resolve())
+        if not Path(hidden).is_dir():
+            raise WorkloadError("task %s: hidden_tests directory not found" % tid)
         cmd = list(cmd)
-    return Task(id=tid, repo=raw["repo"], sha=sha, kind=kind, prompt=raw["prompt"],
+    return Task(id=tid, repo=raw["repo"], sha=sha.lower(), kind=kind, prompt=raw["prompt"],
                 answer=answer, hidden_tests=hidden, test_cmd=cmd)
 
 

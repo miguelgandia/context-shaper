@@ -50,20 +50,45 @@ def read_ledger(out: Path) -> List[Trial]:
     return trials
 
 
+def _resume_run_json(run_json: Path, workload_name: str, seed: int, model: str,
+                     permission_mode: str, reps: int, arms: List[str]) -> None:
+    """Refuse to mix settings in one output dir; let arms grow (ordered union)."""
+    try:
+        meta = json.loads(run_json.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise ValueError("cannot read run.json in the output directory")
+    if not isinstance(meta, dict):
+        raise ValueError("run.json in the output directory is not an object")
+    for field, value in (("workload", workload_name), ("seed", seed), ("model", model),
+                         ("permission_mode", permission_mode), ("reps", reps)):
+        if meta.get(field) != value:
+            raise ValueError("%s differs from run.json (recorded %r, given %r); "
+                             "use a new --out directory" % (field, meta.get(field), value))
+    old = meta.get("arms")
+    old = [a for a in old if isinstance(a, str)] if isinstance(old, list) else []
+    union = list(dict.fromkeys(old + arms))
+    if union != meta.get("arms"):
+        meta["arms"] = union
+        run_json.write_text(json.dumps(meta, indent=2))
+
+
 def run_all(workload: Workload, arms: List[str], reps: int, out: Path, *, seed: int,
             model: str, permission_mode: str, timeout_s: int,
             run: Callable = run_claude, prepare: Callable = _prepare,
             grade: Callable = _grade, executor: Callable = subprocess.run) -> List[Trial]:
+    arms = list(dict.fromkeys(arms))
     for a in arms:
         if a not in ARMS:
             raise ValueError(f"unknown arm: {a}")
     out = Path(out)
-    out.mkdir(parents=True, exist_ok=True)
     run_json = out / "run.json"
-    if not run_json.exists():
+    if run_json.exists():
+        _resume_run_json(run_json, workload.name, seed, model, permission_mode, reps, arms)
+    else:
+        out.mkdir(parents=True, exist_ok=True)
         run_json.write_text(json.dumps({
             "workload": workload.name, "seed": seed, "model": model,
-            "permission_mode": permission_mode, "arms": list(arms), "reps": reps,
+            "permission_mode": permission_mode, "arms": arms, "reps": reps,
             "claude_version": _claude_version(executor), "margin": workload.margin,
         }, indent=2))
     done = {(t.task_id, t.arm, t.rep) for t in read_ledger(out)}
@@ -107,4 +132,5 @@ def run_all(workload: Workload, arms: List[str], reps: int, out: Path, *, seed: 
             row["model_usage"] = result.model_usage if result is not None else {}
             ledger.write(json.dumps(row) + "\n")
             ledger.flush()
+            done.add(key)
     return read_ledger(out)
