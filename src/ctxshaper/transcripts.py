@@ -135,12 +135,13 @@ def _file_target(name: str, inp: dict) -> Optional[str]:
     if not first or os.path.basename(first[0]) not in _FILE_READERS:
         return None
     prog = os.path.basename(first[0])
+    script_seen = False
     for tok in first[1:]:
         if tok.startswith("-") or tok.isdigit():
             continue
-        quoted = tok[0] in "'\""
         tok = tok.strip("'\"")
-        if prog == "sed" and (quoted or _SED_RANGE.match(tok)):
+        if prog == "sed" and (not script_seen or _SED_RANGE.match(tok)):
+            script_seen = True
             continue
         if not tok or tok[0] in "<>" or "$" in tok:
             return None

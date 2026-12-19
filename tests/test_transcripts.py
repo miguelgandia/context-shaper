@@ -129,3 +129,11 @@ def test_file_target_quoted_sed_ranges(tmp_path):
               for k, v in cmds.items()]
     p = write_session(tmp_path, "-r-x", "s", [asst("m1", blocks=blocks)])
     assert [c.file_target for c in parse(p, "-r-x").tools] == ["b.py", "x.py", "c.py"]
+
+
+def test_file_target_quoted_sed_operands(tmp_path):
+    cmds = ["sed -n 5p \"x.py\"", "sed -n '1,5p' \"e.py\"", "sed -n 1,20p 'b.py'", "sed 's/a/b/' f.py"]
+    blocks = [{"type": "tool_use", "id": "t%d" % i, "name": "Bash", "input": {"command": c}}
+              for i, c in enumerate(cmds)]
+    p = write_session(tmp_path, "-r-x", "s", [asst("m1", blocks=blocks)])
+    assert [c.file_target for c in parse(p, "-r-x").tools] == ["x.py", "e.py", "b.py", "f.py"]
