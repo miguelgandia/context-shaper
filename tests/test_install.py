@@ -111,14 +111,12 @@ def test_disable_enable_roundtrip(tmp_path):
     assert _config(tmp_path)["enabled"] == {"m1": True, "m2": True}
 
 
-def test_init_preserves_enabled_and_cap(tmp_path):
+def test_init_preserves_cap(tmp_path):
     install.init(tmp_path, {"m1", "m2"}, None)
     cfg = _config(tmp_path)
-    cfg["enabled"]["m2"] = False
     cfg["report_cap_tokens"] = 321
     (tmp_path / ".claude" / "ctxshaper" / "config.json").write_text(json.dumps(cfg))
     install.init(tmp_path, {"m1", "m2"}, None)
-    assert _config(tmp_path)["enabled"]["m2"] is False
     assert _config(tmp_path)["report_cap_tokens"] == 321
 
 
@@ -177,3 +175,39 @@ def test_templates_frontmatter():
         assert body.startswith(MANAGED_MARK + "\n")
         bodies.add(body[body.index("Report contract"):])
     assert len(bodies) == 1
+
+
+def test_init_adding_module_enables_it(tmp_path):
+    install.init(tmp_path, {"m1"}, None)
+    assert _config(tmp_path)["enabled"] == {"m1": True, "m2": False}
+    install.init(tmp_path, {"m1", "m2"}, None)
+    assert _config(tmp_path)["enabled"] == {"m1": True, "m2": True}
+
+
+def test_init_reenables_explicitly_requested_disabled_module(tmp_path):
+    install.init(tmp_path, {"m1", "m2"}, None)
+    install.set_enabled(tmp_path, {"m2"}, False)
+    install.init(tmp_path, {"m1", "m2"}, None)
+    assert _config(tmp_path)["enabled"]["m2"] is True
+
+
+def test_non_ascii_settings_survive_init_and_uninstall(tmp_path):
+    path = tmp_path / ".claude" / "settings.json"
+    path.parent.mkdir()
+    original = '{\n  "note": "caf\u00e9 \u65e5\u672c",\n  "hooks": {}\n}\n'
+    path.write_text(original, encoding="utf-8")
+    install.init(tmp_path, {"m1", "m2"}, None)
+    assert "caf\u00e9 \u65e5\u672c" in path.read_text(encoding="utf-8")
+    install.uninstall(tmp_path)
+    assert "caf\u00e9 \u65e5\u672c" in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("bad", ['{"hooks": []}', '{"hooks": {"PreToolUse": {"a": 1}}}',
+                                 '{"hooks": {"PreToolUse": "x"}}'])
+def test_malformed_hooks_value_raises_and_writes_nothing(tmp_path, bad):
+    path = tmp_path / ".claude" / "settings.json"
+    path.parent.mkdir()
+    path.write_text(bad)
+    with pytest.raises(install.InstallError):
+        install.init(tmp_path, {"m1", "m2"}, None)
+    assert _snapshot(tmp_path) == {".claude/settings.json": bad.encode()}

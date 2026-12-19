@@ -34,12 +34,16 @@ def _read_settings(path: Path) -> Optional[dict]:
         raise InstallError(f"{path} is not valid JSON; fix it first, nothing was written ({exc})")
     if not isinstance(data, dict):
         raise InstallError(f"{path} is not a JSON object; nothing was written")
+    hooks = data.get("hooks")
+    if hooks is not None and (
+            not isinstance(hooks, dict) or not all(isinstance(v, list) for v in hooks.values())):
+        raise InstallError(f"{path} has a malformed hooks section; fix it first, nothing was written")
     return data
 
 
 def _write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def _is_kit_hook(hook: object) -> bool:
@@ -67,14 +71,13 @@ def _entry(matcher: str, mode: str) -> dict:
 
 def _merge_hooks(settings: dict, modules: set, lean: list) -> None:
     hooks = settings.get("hooks")
-    if not isinstance(hooks, dict):
+    if hooks is None:
         hooks = {}
         settings["hooks"] = hooks
     for event in list(hooks):
-        if isinstance(hooks[event], list):
-            hooks[event], removed = _strip_kit(hooks[event])
-            if removed and not hooks[event]:
-                del hooks[event]
+        hooks[event], removed = _strip_kit(hooks[event])
+        if removed and not hooks[event]:
+            del hooks[event]
     wanted = []
     if "m1" in modules:
         wanted.append(("PreToolUse", _entry("Agent|Task", "pre-agent")))
@@ -121,12 +124,11 @@ def init(repo: Path, modules: set, gp_startup_tokens: Optional[int]) -> list:
     kit_dir.mkdir(parents=True, exist_ok=True)
     (kit_dir / "hook.py").write_bytes(Path(hook_module.__file__).read_bytes())
     old = _read_config(kit_dir / "config.json")
-    old_enabled = old.get("enabled") if isinstance(old.get("enabled"), dict) else {}
     cap = old.get("report_cap_tokens", DEFAULT_CAP)
     gp = gp_startup_tokens if gp_startup_tokens is not None else old.get("gp_startup_tokens")
     _write_json(kit_dir / "config.json", {
         "version": 1,
-        "enabled": {m: (old_enabled.get(m, True) is not False) if m in modules else False for m in MODULES},
+        "enabled": {m: m in modules for m in MODULES},
         "report_cap_tokens": cap,
         "gp_startup_tokens": gp,
         "lean_agents": lean,
@@ -188,11 +190,10 @@ def uninstall(repo: Path) -> list:
         changed = False
         if isinstance(hooks, dict):
             for event in list(hooks):
-                if isinstance(hooks[event], list):
-                    hooks[event], removed = _strip_kit(hooks[event])
-                    changed = changed or removed
-                    if removed and not hooks[event]:
-                        del hooks[event]
+                hooks[event], removed = _strip_kit(hooks[event])
+                changed = changed or removed
+                if removed and not hooks[event]:
+                    del hooks[event]
             if changed and not hooks:
                 del settings["hooks"]
         if changed:
