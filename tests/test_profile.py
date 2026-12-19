@@ -74,6 +74,18 @@ def test_briefs_only_for_scratch_writes():
     assert abs(p.shares["orchestration.briefs"] * p.total_wt - (5000 + presence_cost(1000, 3, 2.0))) < 1e-6
 
 
+def test_briefs_count_new_and_legacy_scratch_dirs():
+    def briefs(target):
+        c = ctx(turns=flat(4, cr=100), tools=[call(0, "Write", input_chars=2200, file_target=target)])
+        p = build_profile([c], None)
+        return p.shares["orchestration.briefs"] * p.total_wt
+
+    expected = briefs("/tmp/brief.md")
+    assert expected > 0
+    assert briefs("/repo/.ctxshaper/scratch/report-a.md") == expected
+    assert briefs("/repo/.claude/ctxshaper/scratch/report-b.md") == expected
+
+
 def test_files_and_skills():
     c = ctx(turns=flat(5, cr=100), tools=[call(1, "Read", result_chars=2200, file_target="/a"),
                                          call(1, "Bash", result_chars=2200)],

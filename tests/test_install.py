@@ -45,7 +45,7 @@ def test_init_fresh_repo(tmp_path):
     assert cfg["gp_startup_tokens"] == 12000
     assert cfg["enabled"] == {"m1": True, "m2": True}
     assert cfg["lean_agents"] == sorted(AGENTS) or set(cfg["lean_agents"]) == set(AGENTS)
-    assert ".claude/ctxshaper/scratch/" in (tmp_path / ".gitignore").read_text().splitlines()
+    assert ".ctxshaper/scratch/" in (tmp_path / ".gitignore").read_text().splitlines()
 
 
 def test_init_idempotent(tmp_path):

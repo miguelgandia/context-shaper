@@ -12,7 +12,7 @@ from ctxshaper.hook import MANAGED_MARK
 HOOK_CMD = 'python3 "$CLAUDE_PROJECT_DIR/.claude/ctxshaper/hook.py" {mode}'
 AGENT_NAMES = ("investigator", "test-runner", "implementer", "reviewer")
 MODULES = ("m1", "m2")
-SCRATCH_IGNORE = ".claude/ctxshaper/scratch/"
+SCRATCH_IGNORE = ".ctxshaper/scratch/"
 DEFAULT_CAP = 500
 NEXT_STEP = "next: commit these files; teammates get them with git pull"
 

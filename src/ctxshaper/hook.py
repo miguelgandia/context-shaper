@@ -110,7 +110,7 @@ def _over_cap_reason(text, config, agent_id):
         return None
     return (
         f"over {int(cap)} tokens: move details to "
-        f".claude/ctxshaper/scratch/report-{agent_id[:8]}.md, return a summary and that path"
+        f".ctxshaper/scratch/report-{agent_id[:8]}.md, return a summary and that path"
     )
 
 

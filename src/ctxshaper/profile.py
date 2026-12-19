@@ -14,7 +14,7 @@ CPT_DEFAULT = 2.2
 CPT = {"user:subagent_message": 2.45, "user:skill_body": 2.6, "attach:invoked_skills": 2.6,
        "attach:skill_listing": 2.6, "result:Grep": 2.0}
 REBUILD_MIN_EXCESS = 2000
-SCRATCH_MARKERS = ("/tmp/", ".claude/jobs", "scratchpad", ".claude/plans", ".claude/ctxshaper/scratch")
+SCRATCH_MARKERS = ("/tmp/", ".claude/jobs", "scratchpad", ".claude/plans", ".claude/ctxshaper/scratch", ".ctxshaper/scratch")
 CATEGORIES = ("orchestration.reports", "orchestration.prompts", "orchestration.handback",
               "orchestration.briefs", "rebuilds", "fixed.subagent_startup", "files", "skills",
               "compaction.post")

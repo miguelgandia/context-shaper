@@ -38,7 +38,7 @@ def test_handback_over_cap_denied_once(tmp_path):
     spec = out["hookSpecificOutput"]
     assert spec["permissionDecision"] == "deny"
     assert spec["permissionDecisionReason"] == (
-        "over 500 tokens: move details to .claude/ctxshaper/scratch/report-abcdef12.md, "
+        "over 500 tokens: move details to .ctxshaper/scratch/report-abcdef12.md, "
         "return a summary and that path"
     )
     assert call(tmp_path, "pre-handback", handback(1200)) is None
