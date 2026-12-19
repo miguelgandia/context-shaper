@@ -19,11 +19,11 @@ class Trial:
 
 
 def pairs(trials: List[Trial], arm: str, base: str = "A0") -> List[Tuple[Trial, Trial]]:
-    """Return (base, arm) trial pairs matched on (task_id, rep), both error-free."""
+    """Return (base, arm) trial pairs matched on (task_id, rep), both error-free and costed."""
     base_by_key = {}
     arm_by_key = {}
     for t in trials:
-        if t.error is not None:
+        if t.error is not None or t.cost_usd is None:
             continue
         if t.arm == base:
             base_by_key.setdefault((t.task_id, t.rep), t)
@@ -34,8 +34,8 @@ def pairs(trials: List[Trial], arm: str, base: str = "A0") -> List[Tuple[Trial, 
 
 def relative_savings(prs) -> float:
     """1 - sum(arm cost) / sum(base cost); NaN when the base cost sum is 0."""
-    base = sum((b.cost_usd or 0.0) for b, _ in prs)
-    arm = sum((a.cost_usd or 0.0) for _, a in prs)
+    base = sum(b.cost_usd for b, _ in prs)
+    arm = sum(a.cost_usd for _, a in prs)
     if base == 0:
         return NAN
     return 1.0 - arm / base

@@ -107,3 +107,20 @@ def test_nan_costs_do_not_raise():
               T("b", "A0", cost=0.0), T("b", "full", cost=0.0)]
     v = verdict(trials, "full", margin=0.1, seed=1)
     assert not v.meets_savings_bar
+
+
+def test_uncosted_trial_pair_is_dropped_not_zero_costed():
+    trials = []
+    for i in range(10):
+        trials.append(T("t%d" % i, "A0", cost=1.0))
+        trials.append(T("t%d" % i, "full", cost=1.0))
+    trials.append(T("x", "A0", cost=1.0))
+    trials.append(T("x", "full", cost=None))
+    ps = pairs(trials, "full")
+    assert len(ps) == 10
+    assert all(a.cost_usd is not None for _, a in ps)
+    assert relative_savings(ps) == 0.0
+    v = verdict(trials, "full", margin=0.1, seed=1)
+    assert v.n_pairs == 10 and v.dropped == 1
+    assert v.savings[0] == 0.0
+    assert not v.meets_savings_bar
