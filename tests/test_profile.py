@@ -45,7 +45,8 @@ def test_report_share_stops_at_compaction():
             compactions=[Compaction(6, None, None, "auto")])
     p = build_profile([c], None)
     tokens = 2200 / 2.45
-    expected = presence_cost(tokens, 3, 2.0)
+    # re-baseline method: a user item is present from its turn up to the compaction boundary (6 - 2)
+    expected = presence_cost(tokens, 4, 2.0)
     assert abs(p.shares["orchestration.reports"] * p.total_wt - expected) < 1e-6
 
 

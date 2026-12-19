@@ -137,3 +137,16 @@ def test_file_target_quoted_sed_operands(tmp_path):
               for i, c in enumerate(cmds)]
     p = write_session(tmp_path, "-r-x", "s", [asst("m1", blocks=blocks)])
     assert [c.file_target for c in parse(p, "-r-x").tools] == ["x.py", "e.py", "b.py", "f.py"]
+
+
+def test_file_target_for_write_edit_and_notebook(tmp_path):
+    def use(mid, tid, name, **inp):
+        return asst(mid, blocks=[{"type": "tool_use", "id": tid, "name": name, "input": inp}])
+    p = write_session(tmp_path, "-r-x", "s", [
+        use("a", "t1", "Write", file_path="/tmp/brief.md", content="x"),
+        use("b", "t2", "Edit", file_path="/r/e.py"),
+        use("c", "t3", "MultiEdit", file_path="/r/m.py"),
+        use("d", "t4", "NotebookEdit", notebook_path="/r/n.ipynb"),
+    ])
+    assert [c.file_target for c in parse(p, "-r-x").tools] == [
+        "/tmp/brief.md", "/r/e.py", "/r/m.py", "/r/n.ipynb"]

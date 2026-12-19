@@ -165,7 +165,7 @@ def build_profile(contexts: list[Context], window_days: Optional[int]) -> Profil
             tokens = _tokens(item.kind, item.chars)
             if item.kind in _REPORT_ITEMS:
                 cat["orchestration.reports"] += presence_cost(
-                    tokens, end_of(item.turn) - item.turn - 1, cw_w)
+                    tokens, end_of(item.turn) - item.turn, cw_w)
             elif item.kind in _SKILL_ITEMS:
                 cat["skills"] += presence_cost(tokens, end_of(item.turn) - item.turn, cw_w)
 

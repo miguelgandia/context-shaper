@@ -18,6 +18,8 @@ from typing import Any, Literal, Optional
 PARALLEL_THRESHOLD = 50
 PROGRESS_EVERY = 200
 WORKTREE_SEP = "--claude-worktrees-"
+_PATH_TOOLS = {"Read": "file_path", "Write": "file_path", "Edit": "file_path",
+               "MultiEdit": "file_path", "NotebookEdit": "notebook_path"}
 _FILE_READERS = {"cat", "sed", "head", "tail"}
 _SED_RANGE = re.compile(r"^[0-9,$]+p?$")
 
@@ -126,8 +128,8 @@ def _text_len(content: Any) -> int:
 
 
 def _file_target(name: str, inp: dict) -> Optional[str]:
-    if name == "Read":
-        target = inp.get("file_path")
+    if name in _PATH_TOOLS:
+        target = inp.get(_PATH_TOOLS[name])
         return target if isinstance(target, str) else None
     if name != "Bash" or not isinstance(inp.get("command"), str):
         return None
