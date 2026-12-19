@@ -56,9 +56,9 @@ def _startup_detail(p: Profile) -> str:
 
 def _module_line(v: Verdict) -> str:
     status = "applies" if v.applies else "does not apply"
-    text = f"  {v.module} {_NAMES[v.module]:<16}{status:<15}"
+    text = f"  {v.module} {_NAMES[v.module]:<18}{status:<15}"
     if v.applies:
-        text += f"upside {_pct(v.upside_low)}–{_pct(v.upside_high)} (est.)"
+        text += f"upside {v.upside_low * 100:.1f}–{_pct(v.upside_high)} (est.)"
         if v.module == "M1":
             text += f"   {v.reason}"
     else:
