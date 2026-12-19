@@ -106,7 +106,7 @@ Python 3.9+ and nothing else (stdlib only). Run it without installing:
 ```bash
 uvx --from git+https://github.com/miguelgandia/context-shaper ctxshaper doctor
 # or, from a clone:
-python3 -m ctxshaper doctor
+uv run ctxshaper doctor
 ```
 
 ```bash
@@ -117,14 +117,14 @@ ctxshaper doctor
 ctxshaper init [--modules m1,m2] [--no-profile]
 
 # Turn a module off (or back on) for the whole team (committed config)
-ctxshaper disable [m1|m2|all]
-ctxshaper enable  [m1|m2|all]
+ctxshaper disable [m1|m2|all]   # or a comma list, e.g. m1,m2
+ctxshaper enable  [m1|m2|all]   # or a comma list, e.g. m1,m2
 
 # Remove exactly what was added
 ctxshaper uninstall
 ```
 
-Replace `ctxshaper` with `python3 -m ctxshaper` when running from a clone.
+From a clone, replace `ctxshaper` with `uv run ctxshaper`.
 
 **Per-developer kill switch:** set `CTXSHAPER_DISABLE` (for example `m1`, `m2` or `all`) in your environment, or persistently for yourself in `.claude/settings.local.json`:
 
