@@ -92,3 +92,27 @@ def test_disabled(tmp_path):
     assert call(tmp_path, "subagent-stop", stop(2000), env={"CTXSHAPER_DISABLE": "m2"}) is None
     cfg = {"enabled": {"m1": True, "m2": False}}
     assert call(tmp_path, "pre-handback", handback(2000), config=cfg) is None
+
+
+def test_handback_guard_ignores_other_tools(tmp_path):
+    pl = handback(5000)
+    pl["tool_name"] = "Bash"
+    assert call(tmp_path, "pre-handback", pl) is None
+
+
+def test_contract_length_summary_is_under_cap():
+    from ctxshaper.hook import CHARS_PER_TOKEN, _over_cap_reason
+    summary = " ".join(["word"] * 149)
+    assert len(summary) / CHARS_PER_TOKEN < 500
+    assert _over_cap_reason(summary + " " + "x" * 190, {}, "abcdef123456") is None
+
+
+def test_templates_share_one_contract_line():
+    from ctxshaper.install import AGENT_NAMES, _templates_dir
+    lines = set()
+    for name in AGENT_NAMES:
+        text = (_templates_dir() / f"{name}.md").read_text()
+        contract = [ln for ln in text.splitlines() if ln.startswith("Report contract:")]
+        assert len(contract) == 1 and "at most 150 words" in contract[0]
+        lines.add(contract[0])
+    assert len(lines) == 1

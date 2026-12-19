@@ -66,6 +66,8 @@ def _startup_label(tokens):
 
 
 def _pre_agent(payload, env, state_dir, config, agents_dir):
+    if payload.get("tool_name") not in ("Agent", "Task"):
+        return None
     if not _enabled(config, env, "m1"):
         return None
     tool_input = payload.get("tool_input") or {}
@@ -123,6 +125,8 @@ def _report_guard(mode, payload, env, state_dir, config, agents_dir):
         return None
     key = f"report\0{agent_id}"
     if mode == "pre-handback":
+        if payload.get("tool_name") != "SubagentHandback":
+            return None
         text = (payload.get("tool_input") or {}).get("message") or ""
     else:
         if payload.get("stop_hook_active"):

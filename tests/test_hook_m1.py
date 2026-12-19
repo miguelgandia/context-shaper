@@ -114,3 +114,16 @@ def test_hook_fail_silent(tmp_path):
     assert r.returncode == 0 and r.stdout == ""
     r = subprocess.run([sys.executable, HOOK, "bogus"], input=json.dumps({}), capture_output=True, text=True)
     assert r.returncode == 0 and r.stdout == ""
+
+
+def test_other_tools_allowed_silently(tmp_path):
+    for tool in ("Bash", "TaskCreate", "TaskUpdate"):
+        pl = payload()
+        pl["tool_name"] = tool
+        assert call(tmp_path, pl) is None
+
+
+def test_task_tool_name_is_covered(tmp_path):
+    pl = payload()
+    pl["tool_name"] = "Task"
+    assert call(tmp_path, pl)["hookSpecificOutput"]["permissionDecision"] == "deny"
