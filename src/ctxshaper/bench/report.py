@@ -1,0 +1,56 @@
+import math
+from typing import Dict, List, Optional, Tuple
+
+from ctxshaper.bench.stats import ArmVerdict
+
+HONEST_LIMIT = ("~20 tasks can't detect small quality losses (0 failures in 20 bounds risk only at 13.9%). "
+                "A pass authorizes a larger run and the field pilot, not a public claim.")
+
+
+def _num(x: Optional[float]) -> bool:
+    return x is not None and not math.isnan(x)
+
+
+def _pct(x: Optional[float]) -> str:
+    return "%.1f%%" % (x * 100) if _num(x) else "n/a"
+
+
+def _ci(t: Tuple[float, float, float]) -> str:
+    return "%s (95%% CI %s to %s)" % (_pct(t[0]), _pct(t[1]), _pct(t[2]))
+
+
+def _yn(b: bool) -> str:
+    return "yes" if b else "no"
+
+
+def render_report(verdicts: List[ArmVerdict], errors: Dict[str, int], run_meta: dict) -> str:
+    lines: List[str] = []
+    if not any(v.meets_savings_bar and v.non_inferior for v in verdicts):
+        lines.append("No arm passed. No savings claim.")
+        lines.append("")
+    head = "Workload: %s" % run_meta.get("workload", "unknown")
+    bits = []
+    if run_meta.get("seed") is not None:
+        bits.append("seed %s" % run_meta["seed"])
+    if _num(run_meta.get("margin")):
+        bits.append("margin %s" % _pct(run_meta["margin"]))
+    lines.append(head + (" (" + ", ".join(bits) + ")" if bits else ""))
+    for v in verdicts:
+        lines.append("")
+        lines.append("Arm %s vs A0" % v.arm)
+        lines.append("  pairs used: %d, dropped: %d" % (v.n_pairs, v.dropped))
+        lines.append("  savings: " + _ci(v.savings))
+        lines.append("  pass-rate difference: " + _ci(v.pass_diff))
+        lines.append("  noise (A0p vs A0): " + _pct(v.noise))
+        lines.append("  meets savings bar: " + _yn(v.meets_savings_bar))
+        lines.append("  non-inferior: " + _yn(v.non_inferior))
+    lines.append("")
+    lines.append("Errors per arm:")
+    if errors:
+        for arm in sorted(errors):
+            lines.append("  %s: %d" % (arm, errors[arm]))
+    else:
+        lines.append("  none recorded")
+    lines.append("")
+    lines.append(HONEST_LIMIT)
+    return "\n".join(lines) + "\n"
