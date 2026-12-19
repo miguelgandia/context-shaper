@@ -68,7 +68,16 @@ def run_all(workload: Workload, arms: List[str], reps: int, out: Path, *, seed: 
         }, indent=2))
     done = {(t.task_id, t.arm, t.rep) for t in read_ledger(out)}
     tasks = {t.id: t for t in workload.tasks}
-    with open(out / "ledger.jsonl", "a") as ledger:
+    ledger_path = out / "ledger.jsonl"
+    torn = False
+    if ledger_path.exists() and ledger_path.stat().st_size > 0:
+        with open(ledger_path, "rb") as fh:
+            fh.seek(-1, 2)
+            torn = fh.read(1) != b"\n"
+    with open(ledger_path, "a") as ledger:
+        if torn:
+            ledger.write("\n")
+            ledger.flush()
         for key in trial_order(workload, arms, reps, seed):
             if key in done:
                 continue

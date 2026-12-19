@@ -155,3 +155,17 @@ def test_read_ledger_skips_bad_lines(tmp_path):
     with open(tmp_path / "ledger.jsonl", "a") as f:
         f.write("\n{not json\n")
     assert len(read_ledger(tmp_path)) == 2
+
+
+def test_torn_last_line_does_not_swallow_next_trial(tmp_path):
+    go(tmp_path, Fakes(), arms=("A0",))
+    path = tmp_path / "ledger.jsonl"
+    lines = path.read_text().splitlines()
+    path.write_text(lines[0] + "\n" + lines[1][:20])  # torn, no newline
+    fk = Fakes()
+    go(tmp_path, fk, arms=("A0",))
+    assert fk.calls == 1
+    assert len(read_ledger(tmp_path)) == 2
+    fk2 = Fakes()
+    go(tmp_path, fk2, arms=("A0",))
+    assert fk2.calls == 0
