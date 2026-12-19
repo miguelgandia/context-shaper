@@ -5,7 +5,7 @@
 Context Shaper is a one-time-install kit for teams using [Claude Code](https://code.claude.com/docs). It changes defaults so the cheap path becomes the normal path: subagents start lean, report back short, stale caches aren't silently re-sent, and overhead nobody uses gets switched off. Every part measures itself, and every part **retires itself** when Claude Code starts doing the same thing natively.
 
 > [!IMPORTANT]
-> **Status: phases 0–1 are built** (`doctor`, lean agents, report contract, `init`/`disable`/`enable`/`uninstall`). **M1 and M2 are not yet verified in a live Claude Code session or in the A/B harness.** M3–M6 are not built. Every number in this README remains an estimate. Feedback, critique and forks are welcome.
+> **Status: phases 0–1 are built** (`doctor`, lean agents, report contract, `init`/`disable`/`enable`/`uninstall`). **M1 and M2 were checked once in a live session (see [docs/verification-2026-12-19-phase-1.md](docs/verification-2026-12-19-phase-1.md)); not yet measured in the A/B harness.** M3–M6 are not built. Every number in this README remains an estimate. Feedback, critique and forks are welcome.
 
 ---
 
