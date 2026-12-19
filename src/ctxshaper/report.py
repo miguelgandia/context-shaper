@@ -11,6 +11,7 @@ from .recommend import LEAN_TYPES, Verdict
 
 SCHEMA = "ctxshaper-profile/1"
 BUILTIN_TYPES = {"general-purpose", "Explore", "Plan", "fork"} | LEAN_TYPES
+EXPORT_TYPES = BUILTIN_TYPES | {"(untyped)"}
 OTHER = "other"
 
 
@@ -57,6 +58,8 @@ def _startup_detail(p: Profile) -> str:
 def _module_line(v: Verdict) -> str:
     status = "applies" if v.applies else "does not apply"
     text = f"  {v.module} {_NAMES[v.module]:<18}{status:<15}"
+    if not v.applies:
+        text += "· "
     if v.applies:
         text += f"upside {v.upside_low * 100:.1f}–{_pct(v.upside_high)} (est.)"
         if v.module == "M1":
@@ -123,7 +126,7 @@ def render(p: Profile, verdicts: list[Verdict], h: Health, scope: str) -> str:
 def _grouped_counts(counter) -> dict[str, int]:
     out: dict[str, int] = {}
     for t, n in counter.items():
-        key = t if t in BUILTIN_TYPES else OTHER
+        key = t if t in EXPORT_TYPES else OTHER
         out[key] = out.get(key, 0) + n
     return out
 

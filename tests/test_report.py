@@ -57,6 +57,13 @@ def test_export_has_no_paths_or_names():
                          "claude_version"}
     assert data["schema"] == "ctxshaper-profile/1"
     assert "other" in data["startup_median"] and "investigator" in data["startup_median"]
+    assert data["delegations"] == {"general-purpose": 20, "other": 6, "(untyped)": 1}
+
+
+def test_module_line_separates_verdict_from_reason():
+    from ctxshaper.report import _module_line
+    line = _module_line(Verdict("M2", False, 0.0, 0.0, 0.0, "not enough sessions"))
+    assert "does not apply · not enough sessions" in line
 
 
 def make_store(tmp_path):
