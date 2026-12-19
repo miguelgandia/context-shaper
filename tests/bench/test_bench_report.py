@@ -35,3 +35,9 @@ def test_report_lists_dropped_pairs_and_errors():
     assert "pairs used: 3" in out and "dropped: 2" in out
     assert "n/a" in out and "nan" not in out.lower()
     assert "m1: 2" in out and "A0: 1" in out
+
+
+def test_report_noise_missing_without_a0p():
+    nov = ArmVerdict("full", 5, 0, (0.25, 0.15, 0.35), (0.0, -0.05, 0.05), None, False, True)
+    out = render_report([nov], {}, META)
+    assert "noise (A0p vs A0): n/a (no A0p trials; savings bar cannot pass)" in out

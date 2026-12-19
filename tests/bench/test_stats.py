@@ -64,10 +64,17 @@ def test_relative_savings_ratio_of_sums():
 
 
 def test_clear_saving_meets_bar():
-    v = verdict(build(20, 0.6), "full", margin=0.1, seed=5)
+    v = verdict(build(20, 0.6, extra=1.01), "full", margin=0.1, seed=5)
     assert v.n_pairs == 20 and v.dropped == 0
-    assert v.noise is None
+    assert abs(v.noise - 0.01) < 1e-9
     assert v.meets_savings_bar
+    assert v.non_inferior
+
+
+def test_clear_saving_without_a0p_does_not_meet_bar():
+    v = verdict(build(20, 0.6), "full", margin=0.1, seed=5)
+    assert v.noise is None
+    assert not v.meets_savings_bar
     assert v.non_inferior
 
 

@@ -110,6 +110,7 @@ def verdict(trials: List[Trial], arm: str, *, margin: float, seed: int) -> ArmVe
 
     savings = bootstrap_ci(prs, relative_savings, seed=seed)
     diff = bootstrap_ci(prs, _pass_diff, seed=seed)
-    meets = _gt(savings[1], 0.10) and (noise is None or _gt(savings[1], noise))
+    # The bar needs a measured noise floor: without A0p trials noise is None and the bar cannot pass.
+    meets = _gt(savings[1], 0.10) and noise is not None and _gt(savings[1], noise)
     non_inf = _gt(diff[1], -margin)
     return ArmVerdict(arm, len(prs), dropped, savings, diff, noise, meets, non_inf)

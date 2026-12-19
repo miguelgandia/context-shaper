@@ -41,7 +41,8 @@ def render_report(verdicts: List[ArmVerdict], errors: Dict[str, int], run_meta: 
         lines.append("  pairs used: %d, dropped: %d" % (v.n_pairs, v.dropped))
         lines.append("  savings: " + _ci(v.savings))
         lines.append("  pass-rate difference: " + _ci(v.pass_diff))
-        lines.append("  noise (A0p vs A0): " + _pct(v.noise))
+        noise = _pct(v.noise) if v.noise is not None else "n/a (no A0p trials; savings bar cannot pass)"
+        lines.append("  noise (A0p vs A0): " + noise)
         lines.append("  meets savings bar: " + _yn(v.meets_savings_bar))
         lines.append("  non-inferior: " + _yn(v.non_inferior))
     lines.append("")

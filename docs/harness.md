@@ -18,7 +18,7 @@ It cannot answer how the kit behaves on your interactive work, and it cannot det
 | `m2` | report contract only |
 | `full` | m1 + m2 |
 
-An arm passes only if the lower bound of its savings CI exceeds 10% and exceeds the A0/A0p noise, and it is non-inferior on pass rate. Reports list verdict blocks for every arm except A0 and A0p; A0p appears as the noise figure.
+An arm passes only if the lower bound of its savings CI exceeds 10% and exceeds the A0/A0p noise, and it is non-inferior on pass rate. The noise floor must be measured: any savings verdict requires A0p trials in the run, and without them no arm can meet the savings bar (the report shows noise as n/a). Always include `A0p` in `--arms`. Reports list verdict blocks for every arm except A0 and A0p; A0p appears as the noise figure.
 
 ## Workload format
 
