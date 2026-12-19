@@ -11,7 +11,8 @@ Install the kit into a throwaway git repository with `ctxshaper init --no-profil
 - Claude Code 2.1.353, run as `claude -p`
 - Small model (`haiku`)
 - A throwaway git repository containing nothing but the installed kit
-- Six runs in total; API-equivalent cost about $0.10 (run on a subscription login, no API key)
+- Runs a–d and the first follow-ups used a repository that happened to sit inside the Claude Code config directory (`~/.claude`); see the note under the results
+- Eleven runs in total; API-equivalent cost about $0.15 (run on a subscription login, no API key)
 
 ## Results
 
@@ -26,11 +27,17 @@ Install the kit into a throwaway git repository with `ctxshaper init --no-profil
 
 In run a3, the subagent's own Bash and Write calls were then denied by `-p` background permissions. That is unrelated to the kit.
 
+**Confound in runs b and c.** Those runs used a repository inside `~/.claude`, where Claude Code treats every file as sensitive: a control run showed that even a plain `notes/t3.md` write was refused there. Repeated in a repository outside `~/.claude`, a direct write to `.claude/ctxshaper/scratch/` was still refused as sensitive, while `.ctxshaper/scratch/` and `notes/` were allowed. So the root cause below holds, and runs b and c overstate nothing about the hooks themselves.
+
+| # | Scenario (after the fix, repository outside `~/.claude`) | Observed | Verdict |
+|---|---|---|---|
+| e | Exactly one investigator asked for a 600+ word report in its reply | `SubagentStop` blocked once; the investigator wrote a 375-word report to `.ctxshaper/scratch/report-<id>.md` and returned a short summary with that path | Report contract: PASS |
+
 ## The FAIL and its fix
 
 **Root cause.** The report contract told subagents to write full findings to `.claude/ctxshaper/scratch/`. Claude Code treats files under `.claude/` as sensitive and refused those writes (the auto-mode classifier in run b, a "sensitive file" denial in run c). The detail could not be saved, and after the single block the long report reached the parent anyway, which defeats the contract.
 
-**Fix (ruling R17).** The scratch directory moved to the repo-root `.ctxshaper/scratch/`, which `init` adds to `.gitignore` and `uninstall` removes again. The hook's reason text and all four agent templates use the new path; `doctor` still recognizes the old path so older transcripts are counted. The kit's own files (agents, hook, settings entries) stay under `.claude/`. The fix is covered by unit tests, but **the report-file write has not been re-run live** since the move.
+**Fix (ruling R17).** The scratch directory moved to the repo-root `.ctxshaper/scratch/`, which `init` adds to `.gitignore` and `uninstall` removes again. The hook's reason text and all four agent templates use the new path; `doctor` still recognizes the old path so older transcripts are counted. The kit's own files (agents, hook, settings entries) stay under `.claude/`. The fix is covered by unit tests and was re-run live (run e above): the report file is written and the parent receives only the summary and the path.
 
 ## Observation: the escape hatch
 
