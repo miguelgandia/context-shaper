@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "enabled": {
+    "m1": true,
+    "m2": true
+  },
+  "report_cap_tokens": 500,
+  "gp_startup_tokens": null,
+  "lean_agents": [
+    "investigator",
+    "test-runner",
+    "implementer",
+    "reviewer"
+  ]
+}
