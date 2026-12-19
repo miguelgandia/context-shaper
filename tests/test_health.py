@@ -108,3 +108,11 @@ def test_version_fallback_probe_and_malformed_settings(tmp_path):
     h = run(tmp_path, make_profile(), probe=lambda: "2.1.3")
     assert h.claude_version == "2.1.3"
     assert h.installed == {"m1": False, "m2": False}
+
+
+def test_disabled_by_settings_local_env(tmp_path):
+    install(tmp_path / "repo")
+    write_json(tmp_path / "repo" / ".claude" / "settings.local.json",
+               {"env": {"CTXSHAPER_DISABLE": "m1"}})
+    assert run(tmp_path).disabled == {"m1"}
+    assert run(tmp_path, env={"CTXSHAPER_DISABLE": "m2"}).disabled == {"m2"}

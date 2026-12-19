@@ -106,10 +106,13 @@ def _conflicts(settings: dict, label: str) -> list[str]:
     return found
 
 
-def _disabled(config: dict, env: Mapping[str, str]) -> set[str]:
+def _disabled(config: dict, env: Mapping[str, str], local_env: Optional[Mapping[str, Any]] = None) -> set[str]:
     enabled = config.get("enabled")
     off = {m for m in MODULES if isinstance(enabled, dict) and enabled.get(m) is False}
-    for raw in (env.get("CTXSHAPER_DISABLE") or "").split(","):
+    raw_value = env.get("CTXSHAPER_DISABLE")
+    if raw_value is None and local_env:
+        raw_value = local_env.get("CTXSHAPER_DISABLE")
+    for raw in (raw_value if isinstance(raw_value, str) else "").split(","):
         value = raw.strip().lower()
         if value == "all":
             off.update(MODULES)
@@ -156,7 +159,8 @@ def check(repo: Path, profile: Optional[Profile], env: Mapping[str, str], *,
                         (".claude/settings.json", repo / ".claude" / "settings.json"),
                         (".claude/settings.local.json", repo / ".claude" / "settings.local.json")):
         conflicts += _conflicts(_read_json(path), label)
+    local_env = _read_json(repo / ".claude" / "settings.local.json").get("env")
     version = _claude_version(profile, version_probe)
     notes = [] if version else ["Claude Code version unknown"]
-    return Health(claude_version=version, installed=installed, disabled=_disabled(config, env),
+    return Health(claude_version=version, installed=installed, disabled=_disabled(config, env, local_env if isinstance(local_env, dict) else None),
                   conflicts=conflicts, retired=_retired(version, profile), notes=notes)
