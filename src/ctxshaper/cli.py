@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import statistics
 import subprocess
 import sys
 from pathlib import Path
@@ -57,6 +58,75 @@ def _doctor(args: argparse.Namespace) -> int:
     return 0
 
 
+def _repo_arg(args: argparse.Namespace) -> Path:
+    return Path(args.repo).resolve() if args.repo else _git_root(Path.cwd())
+
+
+def _parse_modules(text: str) -> set:
+    names = {m.strip().lower() for m in text.split(",") if m.strip()}
+    if "all" in names:
+        return {"m1", "m2"}
+    bad = names - {"m1", "m2"}
+    if bad or not names:
+        raise ValueError("modules must be m1, m2 or all")
+    return names
+
+
+def _measured_gp_startup(repo: Path, args: argparse.Namespace) -> Optional[int]:
+    from ctxshaper import profile, recommend, report, transcripts
+
+    root = Path(args.root) if args.root else transcripts.projects_root()
+    paths = transcripts.discover(root, repo, args.days)
+    if not paths:
+        print("profile: no transcripts found for " + repo.name)
+        return None
+    prof = profile.build_profile(transcripts.load(paths, root), args.days)
+    print("profile for " + repo.name + ":")
+    for verdict in recommend.recommend(prof):
+        print(report._module_line(verdict))
+    values = prof.startup_tokens.get("general-purpose", [])
+    return int(statistics.median(values)) if values else None
+
+
+def _init(args: argparse.Namespace) -> int:
+    from ctxshaper import install
+
+    repo = _repo_arg(args)
+    try:
+        modules = _parse_modules(args.modules)
+        gp = None if args.no_profile else _measured_gp_startup(repo, args)
+        for line in install.init(repo, modules, gp):
+            print(line)
+    except (install.InstallError, ValueError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
+def _toggle(args: argparse.Namespace) -> int:
+    from ctxshaper import install
+
+    try:
+        install.set_enabled(_repo_arg(args), _parse_modules(args.modules), args.command == "enable")
+    except (install.InstallError, ValueError) as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 1
+    print(f"{args.command}d {args.modules}")
+    return 0
+
+
+def _uninstall(args: argparse.Namespace) -> int:
+    from ctxshaper import install
+
+    try:
+        for line in install.uninstall(_repo_arg(args)):
+            print(line)
+    except install.InstallError as exc:
+        print("error: " + str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="ctxshaper", description="Context-efficiency kit for Claude Code teams")
     parser.add_argument("--version", action="version", version="ctxshaper " + __version__)
@@ -72,6 +142,20 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--root", help="transcripts root (default: Claude projects dir)")
             p.add_argument("--export", metavar="FILE", help="write the anonymized profile as JSON")
             p.add_argument("--json", action="store_true", help="print the export instead of text")
+        elif name == "init":
+            p.set_defaults(handler=_init)
+            p.add_argument("--repo", help="repository path (default: git root of the cwd)")
+            p.add_argument("--modules", default="m1,m2", help="modules to install (default m1,m2)")
+            p.add_argument("--no-profile", action="store_true", help="skip the profile run")
+            p.add_argument("--days", type=int, default=30, help="profile window in days (default 30)")
+            p.add_argument("--root", help="transcripts root (default: Claude projects dir)")
+        elif name in ("disable", "enable"):
+            p.set_defaults(handler=_toggle)
+            p.add_argument("modules", nargs="?", default="all", help="m1, m2 or all (default all)")
+            p.add_argument("--repo", help="repository path (default: git root of the cwd)")
+        elif name == "uninstall":
+            p.set_defaults(handler=_uninstall)
+            p.add_argument("--repo", help="repository path (default: git root of the cwd)")
     return parser
 
 
