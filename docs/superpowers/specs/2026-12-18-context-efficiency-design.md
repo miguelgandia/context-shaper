@@ -299,8 +299,8 @@ Stop at any phase where the team profile or the verifier says the next lever is 
 **For the maintainers:** whether an organization can enable a plugin through Team managed settings (name: Context Shaper; license: MIT).
 
 **For the builder — verify before relying on:**
-- `SubagentStop` input contains the final message, and blocking makes the subagent continue (M2).
-- `PreToolUse` on `Agent`: deny-with-reason behaviour, and whether `updatedInput` can change `subagent_type` (M1).
+- `SubagentStop` input contains the final message, and blocking makes the subagent continue (M2). **Checked once live (2026-12-19):** blocks once, the subagent continues, the second stop is allowed; see the [verification](../../verification-2026-12-19-phase-1.md).
+- `PreToolUse` on `Agent`: deny-with-reason behaviour, and whether `updatedInput` can change `subagent_type` (M1). **Deny-with-reason checked once live (2026-12-19):** Claude sees the reason and routes or retries; `updatedInput` was not tested; see the [verification](../../verification-2026-12-19-phase-1.md).
 - Preloaded `skills:` land in a stable, cacheable prefix shared across siblings (M3).
 - Whether `SubagentStart` fires for forks; how subagent resume is exposed to hooks (M4).
 - Idle-gap detection from `UserPromptSubmit` input or the transcript (M4).
