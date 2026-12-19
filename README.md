@@ -5,7 +5,7 @@
 Context Shaper is a one-time-install kit for teams using [Claude Code](https://code.claude.com/docs). It changes defaults so the cheap path becomes the normal path: subagents start lean, report back short, stale caches aren't silently re-sent, and overhead nobody uses gets switched off. Every part measures itself, and every part **retires itself** when Claude Code starts doing the same thing natively.
 
 > [!IMPORTANT]
-> **Status: design stage. Nothing is built yet.** This repository contains the design, the measurements behind it, and an independent verification of an external review. Commands shown below are the *planned* interface. Feedback, critique and forks are welcome.
+> **Status: phases 0–1 are built** (`doctor`, lean agents, report contract, `init`/`disable`/`enable`/`uninstall`). **M1 and M2 are not yet verified in a live Claude Code session or in the A/B harness.** M3–M6 are not built. Every number in this README remains an estimate. Feedback, critique and forks are welcome.
 
 ---
 
@@ -99,27 +99,42 @@ The savings shrink if the parent needs to open the report files, or if the sessi
 
 ---
 
-## Planned usage
+## Usage
 
-> These commands don't exist yet. They show the intended interface.
+Python 3.9+ and nothing else (stdlib only). Run it without installing:
 
 ```bash
-# Once per repository (standalone script; no Node required)
-ctxshaper init          # runs doctor, proposes modules, merges hooks, writes agents
+uvx --from git+https://github.com/miguelgandia/context-shaper ctxshaper doctor
+# or, from a clone:
+python3 -m ctxshaper doctor
+```
 
-# Any time, locally, zero LLM calls
-ctxshaper doctor        # where your tokens go, health, retired modules, suggestions
+```bash
+# Any time, locally, zero LLM calls: where your tokens go, health, suggestions
+ctxshaper doctor
 
-# Turn a module off for the whole team (committed config) …
-ctxshaper disable m4
-# … or just for yourself
-CTXSHAPER_DISABLE=m4 claude
+# Once per repository: writes lean agents, copies the hook script, merges hook entries
+ctxshaper init [--modules m1,m2] [--no-profile]
+
+# Turn a module off (or back on) for the whole team (committed config)
+ctxshaper disable [m1|m2|all]
+ctxshaper enable  [m1|m2|all]
 
 # Remove exactly what was added
 ctxshaper uninstall
 ```
 
-Developers on the team only `git pull` and trust the folder when Claude Code asks. Organizations on a Claude Team plan may instead force-enable it as a plugin through managed settings.
+Replace `ctxshaper` with `python3 -m ctxshaper` when running from a clone.
+
+**Per-developer kill switch:** set `CTXSHAPER_DISABLE` (for example `m1`, `m2` or `all`) in your environment, or persistently for yourself in `.claude/settings.local.json`:
+
+```json
+{ "env": { "CTXSHAPER_DISABLE": "all" } }
+```
+
+As a local check on one machine, `doctor` processed about 2,300 transcript files in about 4 seconds.
+
+Developers on the team only `git pull` and trust the folder when Claude Code asks. Organizations on a Claude Team plan may instead force-enable it as a plugin through managed settings (not built yet).
 
 ---
 

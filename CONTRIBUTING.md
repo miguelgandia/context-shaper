@@ -1,6 +1,6 @@
 # Contributing to Context Shaper
 
-Thanks for looking. The project is at the **design stage**, so the most valuable contributions right now are critical ones.
+Thanks for looking. Phases 0–1 are built but unverified in live sessions, so the most valuable contributions right now are critical ones.
 
 ## Ways to help
 
@@ -8,6 +8,14 @@ Thanks for looking. The project is at the **design stage**, so the most valuable
 - **Challenge a mechanism.** If a module relies on Claude Code behaving in a way it doesn't (hooks, subagents, caching, settings), open an issue with a link to the documentation or a reproduction.
 - **Share a profile.** Once `doctor` exists, anonymized profiles from other teams are the best way to test whether the levers generalize beyond one developer.
 - **Fork it.** You're free to take the design in your own direction under the MIT license.
+
+## Run the tests
+
+```bash
+uv run --with pytest pytest -q
+```
+
+Python 3.9 or newer; the runtime is stdlib-only, so pytest is the only extra. Check the oldest version with `uv run --python 3.9 --with pytest pytest -q`.
 
 ## How a change gets in
 
