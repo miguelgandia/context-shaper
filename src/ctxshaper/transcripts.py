@@ -138,9 +138,10 @@ def _file_target(name: str, inp: dict) -> Optional[str]:
     for tok in first[1:]:
         if tok.startswith("-") or tok.isdigit():
             continue
-        if prog == "sed" and _SED_RANGE.match(tok):
-            continue
+        quoted = tok[0] in "'\""
         tok = tok.strip("'\"")
+        if prog == "sed" and (quoted or _SED_RANGE.match(tok)):
+            continue
         if not tok or tok[0] in "<>" or "$" in tok:
             return None
         return tok

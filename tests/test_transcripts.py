@@ -121,3 +121,11 @@ def test_subagent_meta_and_inherited_prefix(tmp_path):
     assert by["agent-q"].agent_type == "?"
     assert by["s"].inherited_turns == 0 and len(by["s"].turns) == 3
     assert by["s"].project_dir == "-r-x"
+
+
+def test_file_target_quoted_sed_ranges(tmp_path):
+    cmds = {"t1": "sed -n '1,20p' b.py", "t2": 'sed -n "5p" x.py', "t3": "sed -n 1,20p c.py"}
+    blocks = [{"type": "tool_use", "id": k, "name": "Bash", "input": {"command": v}}
+              for k, v in cmds.items()]
+    p = write_session(tmp_path, "-r-x", "s", [asst("m1", blocks=blocks)])
+    assert [c.file_target for c in parse(p, "-r-x").tools] == ["b.py", "x.py", "c.py"]
