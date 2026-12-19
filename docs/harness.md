@@ -22,7 +22,7 @@ An arm passes only if the lower bound of its savings CI exceeds 10% and exceeds 
 
 ## Workload format
 
-A workload is a JSON file with `name`, a required pre-registered `margin` (non-inferiority margin on pass rate) and `tasks`. Each task has `id` (unique), `repo`, `sha` (40 hex characters, pinned), `kind` (`question` or `change`) and `prompt`. Question tasks carry an `answer` graded by deterministic token F1. Change tasks carry `hidden_tests` (a directory kept outside the clone) and `test_cmd`. A malformed file is rejected before anything runs, with a message naming the task.
+A workload is a JSON file that pins a set of SHA-pinned tasks (question tasks graded by token F1, change tasks graded by hidden tests) and a required pre-registered `margin`. It is validated before anything runs. The full format is defined in [bench/workloads/README.md](../bench/workloads/README.md).
 
 ## Isolation rules
 
