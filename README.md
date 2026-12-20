@@ -144,6 +144,12 @@ Developers on the team only `git pull` and trust the folder when Claude Code ask
 
 ---
 
+## Measuring with the harness
+
+`ctxshaper bench plan | run | report` runs the controlled A/B trials described above. It spends real money only with an explicit `--yes`. See [docs/harness.md](docs/harness.md).
+
+---
+
 ## Roadmap
 
 | Phase | What | Gate to continue |

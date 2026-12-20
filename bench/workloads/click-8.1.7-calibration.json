@@ -1,0 +1,86 @@
+{
+  "name": "click-8.1.7-calibration",
+  "margin": 0.1,
+  "tasks": [
+    {
+      "id": "usage-exit",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "What exit code does a click UsageError produce? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "2"
+    },
+    {
+      "id": "base-exit",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "What exit code does the base ClickException produce? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "1"
+    },
+    {
+      "id": "abort-base",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "Which built-in Python exception class does click's Abort class inherit from? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "RuntimeError"
+    },
+    {
+      "id": "missing-parent",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "What is the direct parent class of click's MissingParameter exception? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "BadParameter"
+    },
+    {
+      "id": "collection-parent",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "What is the direct parent class of click's CommandCollection? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "MultiCommand"
+    },
+    {
+      "id": "help-width",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "When no max_width is given, what maximum width does click's HelpFormatter use? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "80"
+    },
+    {
+      "id": "min-width",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "What is the minimum help text width click's HelpFormatter falls back to when the terminal is narrow? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "50"
+    },
+    {
+      "id": "editor-vars",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "Which two environment variables does click's editor check, in order? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "VISUAL EDITOR"
+    },
+    {
+      "id": "editor-fallback",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "On a non-Windows system where no editor is found, what editor does click finally fall back to? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "vi"
+    },
+    {
+      "id": "param-sources",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "question",
+      "prompt": "How many members does click's ParameterSource enum have? Use a subagent to research this in the repository, then reply with only the answer, at most five words, no explanation.",
+      "answer": "5"
+    }
+  ]
+}
