@@ -20,13 +20,14 @@ Second paid run of `ctxshaper bench`, on the workload class the spec names for M
 - **Noise (A0p vs A0): 1.1%.**
 - **full vs A0: savings 19.1% (95% CI 14.3% to 23.4%).** Meets the savings bar (lower bound above 10% and above noise).
 - **Pass-rate difference: 0% (95% CI 0% to 0%).** Every trial in every arm passed; non-inferior at margin 0.1.
-- Cheaper on every task, in both repetitions.
+- Cheaper in 9 of 10 pairs. The exception: `export-param-source`, repetition 0, where full cost 1% more.
+- Independent recheck: the bootstrap reproduces 14.2%–23.3% with other seeds, and resampling whole tasks instead of pairs gives 14.1%–23.5%. `total_cost_usd` equals the sum of `modelUsage` costs in every trial. Arms were interleaved in time (mean run position A0 12.8, A0p 12.6, full 10.8), so cache warm-up does not favour one arm.
 
 ## What the kit did
 
 - Without the kit, Claude delegated to `general-purpose` and `Explore` in all 20 A0/A0p trials.
 - With the kit, it chose the lean `investigator` and `implementer` itself in all 10 trials. M1 never had to deny a call: the installed agents were enough to change the choice.
-- M2 blocked an over-cap report in 7 of the 10 `full` trials.
+- M2 blocked an over-cap report (via `SubagentStop`) at least once in 6 of the 9 `full` trials whose transcripts could be matched, 12 blocks in all. A0 and A0p transcripts show no hook events and no lean agents.
 
 ## Limits
 
