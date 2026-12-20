@@ -1,0 +1,66 @@
+{
+  "name": "click-8.1.7-delegated-changes",
+  "margin": 0.1,
+  "tasks": [
+    {
+      "id": "param-source-from-user",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "change",
+      "prompt": "In this repository (click), add a method `from_user(self) -> bool` to the `ParameterSource` enum in src/click/core.py. It returns True when the value came from the user (command line, environment variable or prompt) and False for DEFAULT and DEFAULT_MAP. Work through subagents: have one subagent investigate the relevant code and report back, then have a different subagent make the change. Do not edit files yourself. When it is done, reply with one short line.",
+      "hidden_tests": "hidden/param-source-from-user",
+      "test_cmd": [
+        "python3",
+        "check_param_source_from_user.py"
+      ]
+    },
+    {
+      "id": "export-param-source",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "change",
+      "prompt": "In this repository (click), make `ParameterSource` importable directly from the top-level package (`from click import ParameterSource`), following how src/click/__init__.py already re-exports the other public names. Work through subagents: have one subagent investigate the relevant code and report back, then have a different subagent make the change. Do not edit files yourself. When it is done, reply with one short line.",
+      "hidden_tests": "hidden/export-param-source",
+      "test_cmd": [
+        "python3",
+        "check_export_param_source.py"
+      ]
+    },
+    {
+      "id": "write-rule",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "change",
+      "prompt": "In this repository (click), add a method `write_rule(self, char: str = \"-\") -> None` to `HelpFormatter` in src/click/formatting.py. It writes `char` repeated to fill the space from the current indentation to the formatter's width, followed by a newline. Work through subagents: have one subagent investigate the relevant code and report back, then have a different subagent make the change. Do not edit files yourself. When it is done, reply with one short line.",
+      "hidden_tests": "hidden/write-rule",
+      "test_cmd": [
+        "python3",
+        "check_write_rule.py"
+      ]
+    },
+    {
+      "id": "choice-matches",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "change",
+      "prompt": "In this repository (click), add a method `matches(self, value: str) -> list` to the `Choice` type in src/click/types.py. It returns, in their original order, every choice equal to `value`, compared case-insensitively when the Choice was created with `case_sensitive=False` and exactly otherwise. Work through subagents: have one subagent investigate the relevant code and report back, then have a different subagent make the change. Do not edit files yourself. When it is done, reply with one short line.",
+      "hidden_tests": "hidden/choice-matches",
+      "test_cmd": [
+        "python3",
+        "check_choice_matches.py"
+      ]
+    },
+    {
+      "id": "visible-length",
+      "repo": "https://github.com/pallets/click.git",
+      "sha": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "kind": "change",
+      "prompt": "In this repository (click), add a function `visible_length(value: str) -> int` to src/click/utils.py that returns the length of `value` once ANSI style codes are removed, reusing click's existing ANSI-stripping helper instead of writing a new regular expression. Work through subagents: have one subagent investigate the relevant code and report back, then have a different subagent make the change. Do not edit files yourself. When it is done, reply with one short line.",
+      "hidden_tests": "hidden/visible-length",
+      "test_cmd": [
+        "python3",
+        "check_visible_length.py"
+      ]
+    }
+  ]
+}
